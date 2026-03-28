@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refleks Testi | Hızını Ölç</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+        #game-area {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 30px auto;
+        }
+
+        #box {
+            width: 100%;
+            height: 100%;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: bold;
+        }
+
+        #status {
+            font-size: 1.5rem;
+            min-height: 60px;
+            margin: 20px 0;
+        }
+
+        #result {
+            font-size: 2.1rem;
+            min-height: 80px;
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 16px 50px;
+            font-size: 1.3rem;
+            background: #00ff88;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 8px 20px rgba(0, 255, 136, 0.4);
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0, 255, 136, 0.6);
+        }
+
+        .good { color: #00ff88; }
+        .average { color: #ffcc00; }
+        .bad { color: #ff5555; }
+    </style>
+</head>
+<body>
+
+    <h1>⚡ REFLEKS TESTİ</h1>
+    <p class="subtitle">Ne kadar hızlısın? Hemen ölç!</p>
+
+    <div id="game-area">
+        <div id="box">TIKLA</div>
+    </div>
+
+    <div id="status">Başlamak için kutuya tıkla</div>
+    <div id="result"></div>
+
+    <button onclick="resetGame()">Yeniden Başla</button>
+
+    <script>
+        const box = document.getElementById('box');
+        const statusText = document.getElementById('status');
+        const resultText = document.getElementById('result');
+
+        let startTime = 0;
+        let timeoutId = null;
+        let gameState = "idle"; 
+        let reactionTimes = [];
+
+        function getRandomDelay() {
+            return Math.floor(Math.random() * 2500) + 900; // 900ms - 3400ms arası
+        }
+
+        function startTest() {
+            if (timeoutId) clearTimeout(timeoutId);
+
+            gameState = "waiting";
+            box.style.backgroundColor = "#e74c3c";
+            box.textContent = "BEKLE...";
+            statusText.textContent = "Hazır ol...";
+            resultText.innerHTML = "";
+
+            timeoutId = setTimeout(() => {
+                box.style.backgroundColor = "#00ff88";
+                box.textContent = "ŞİMDİ!";
+                startTime = Date.now();
+                gameState = "ready";
+                statusText.textContent = "Hemen tıkla!";
+            }, getRandomDelay());
+        }
+
+        box.addEventListener('click', () => {
+            if (gameState === "ready") {
+                const reactionTime = Date.now() - startTime;
+                reactionTimes.push(reactionTime);
+
+                box.style.backgroundColor = "#00cc77";
+                box.textContent = "✓";
+
+                const avg = Math.round(reactionTimes.reduce((a,b) => a+b, 0) / reactionTimes.length);
+
+                let comment = "";
+                let colorClass = "";
+
+                if (reactionTime < 220) {
+                    comment = "Süper refleks! 🔥";
+                    colorClass = "good";
+                } else if (reactionTime < 280) {
+                    comment = "Çok iyi!";
+                    colorClass = "good";
+                } else if (reactionTime < 350) {
+                    comment = "Normal";
+                    colorClass = "average";
+                } else {
+                    comment = "Biraz daha hızlı olabilir 😊";
+                    colorClass = "bad";
+                }
+
+                resultText.innerHTML = `
+                    <span class="${colorClass}">${reactionTime} ms</span><br>
+                    <small>Ortalama: ${avg} ms</small><br>
+                    ${comment}
+                `;
+
+                gameState = "finished";
+                statusText.textContent = `${reactionTimes.length} test tamamlandı`;
+
+            } else if (gameState === "idle" || gameState === "finished") {
+                startTest();
+            }
+        });
+
+        function resetGame() {
+            if (timeoutId) clearTimeout(timeoutId);
+            reactionTimes = [];
+            gameState = "idle";
+            box.style.backgroundColor = "#34495e";
+            box.textContent = "TIKLA";
+            statusText.textContent = "Başlamak için kutuya tıkla";
+            resultText.innerHTML = "";
+        }
+
+        // Sayfa yüklendiğinde
+        window.onload = resetGame;
+    </script>
+
+</body>
+</html>
